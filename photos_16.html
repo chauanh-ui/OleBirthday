@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Memories 📸</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow: #FFD93D;
+  --pink: #FF4D8D;
+  --cyan: #4ECDC4;
+  --bg: #1a1a2e;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  padding: 60px 24px 80px;
+}
+
+h1 {
+  font-family: 'Lilita One', cursive;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  color: white;
+  text-align: center;
+  margin-bottom: 8px;
+}
+h1 span { color: var(--yellow); }
+
+.subtitle {
+  text-align: center;
+  color: var(--cyan);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 56px;
+}
+
+/* ---- Grid ---- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 36px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ---- Polaroid ---- */
+.polaroid {
+  background: #fff;
+  padding: 14px 14px 52px;
+  border-radius: 3px;
+  box-shadow: 4px 8px 30px rgba(0,0,0,0.45);
+  transform: rotate(var(--rot));
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s;
+  cursor: pointer;
+  position: relative;
+}
+.polaroid:hover {
+  transform: rotate(0deg) scale(1.07) translateY(-10px);
+  box-shadow: 10px 20px 60px rgba(0,0,0,0.55);
+  z-index: 10;
+}
+
+.polaroid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+  background: #ddd;
+}
+
+.sticker {
+  position: absolute;
+  top: -14px; right: -10px;
+  font-size: 1.8rem;
+  transform: rotate(15deg);
+  filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.25));
+}
+
+.caption {
+  position: absolute;
+  bottom: 13px; left: 0; right: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #444;
+  font-style: italic;
+  font-weight: 700;
+  padding: 0 10px;
+}
+
+/* ---- Lightbox ---- */
+#lightbox {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.88);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+}
+#lightbox.open { display: flex; }
+
+#lb-img {
+  max-width: 88vw;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 0 80px rgba(0,0,0,0.8);
+  animation: zoomIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes zoomIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+#lb-caption {
+  position: absolute;
+  bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 1.1rem;
+  font-style: italic;
+  font-weight: 700;
+  background: rgba(0,0,0,0.5);
+  padding: 8px 24px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+
+#lb-close {
+  position: absolute;
+  top: 24px; right: 28px;
+  font-size: 2rem;
+  color: white;
+  cursor: pointer;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  border-radius: 50%;
+  width: 46px; height: 46px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+#lb-close:hover { background: rgba(255,255,255,0.25); }
+
+.lb-arrow {
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  font-size: 2rem;
+  color: white;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  border-radius: 50%;
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.lb-arrow:hover { background: rgba(255,255,255,0.25); }
+#lb-prev { left: 20px; }
+#lb-next { right: 20px; }
+
+#lb-counter {
+  position: absolute;
+  top: 28px; left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.6);
+  font-size: 0.85rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+</style>
+</head>
+<body>
+
+<h1>Our <span>Memories</span> 📸</h1>
+<p class="subtitle">Click any photo to view it</p>
+
+<div class="grid" id="grid">
+
+  <!-- =============================================
+    HOW TO REPLACE PHOTOS:
+    Change the src="..." in each <img> tag to your
+    own image file name or URL.
+    Change the caption text inside .caption div.
+    You can also add/remove .polaroid blocks freely.
+  ============================================== -->
+
+  <!-- Photo 1 -->
+  <div class="polaroid" style="--rot:-3deg" onclick="openLb(0)">
+    <div class="sticker">⭐</div>
+    <img src="the_one_perfect_day.jpeg" alt="Memory 1">
+    <div class="caption">That one perfect day ☀️</div>
+  </div>
+
+  <!-- Photo 2 -->
+  <div class="polaroid" style="--rot:2.5deg" onclick="openLb(1)">
+    <div class="sticker">💖</div>
+    <img src="a.jpeg" alt="Memory 2">
+    <div class="caption">Always smiling 😄</div>
+  </div>
+
+  <!-- Photo 3 -->
+  <div class="polaroid" style="--rot:-1.5deg" onclick="openLb(2)">
+    <div class="sticker">🌟</div>
+    <img src="best_adventure_ever.jpeg" alt="Memory 3">
+    <div class="caption">Best adventure ever 🌍</div>
+  </div>
+
+  <!-- Photo 4 -->
+  <div class="polaroid" style="--rot:3.5deg" onclick="openLb(3)">
+    <div class="sticker">🎉</div>
+    <img src="cant_stop_laughing.jpeg" alt="Memory 4">
+    <div class="caption">Can't stop laughing 😂</div>
+  </div>
+
+  <!-- Photo 5 -->
+  <div class="polaroid" style="--rot:-2deg" onclick="openLb(4)">
+    <div class="sticker">🌈</div>
+    <img src="my_favourite_human.jpeg" alt="Memory 5">
+    <div class="caption">My favorite human 💛</div>
+  </div>
+
+  <!-- Photo 6 -->
+  <div class="polaroid" style="--rot:1.5deg" onclick="openLb(5)">
+    <div class="sticker">🥰</div>
+    <img src="us_always.jpeg" alt="Memory 6">
+    <div class="caption">Us, always 🤞</div>
+  </div>
+
+  <!-- Photo 7 — replace src with your 7th photo filename -->
+  <div class="polaroid" style="--rot:-2.5deg" onclick="openLb(6)">
+    <div class="sticker">🎶</div>
+    <img src="too_handsome_to_be_true.jpeg" alt="Memory 7">
+    <div class="caption">Too handsome to be true 🎵</div>
+  </div>
+
+  <!-- Photo 8 — replace src with your 8th photo filename -->
+  <div class="polaroid" style="--rot:1deg" onclick="openLb(7)">
+    <div class="sticker">🍜</div>
+    <img src="manmanchi.jpeg" alt="Memory 8">
+    <div class="caption">Man Man Chi 🍽️</div>
+  </div>
+
+  <!-- Photo 9 — replace src with your 9th photo filename -->
+  <div class="polaroid" style="--rot:-3.5deg" onclick="openLb(8)">
+    <div class="sticker">🌙</div>
+    <img src="Magical_night_Christmas.jpeg" alt="Memory 9">
+    <div class="caption">Magical moment - Christmas 🌃</div>
+  </div>
+
+  <!-- Photo 10 — replace src with your 10th photo filename -->
+  <div class="polaroid" style="--rot:2deg" onclick="openLb(9)">
+    <div class="sticker">✈️</div>
+    <img src="vacation_with_you.jpeg" alt="Memory 10">
+    <div class="caption">Going places together 🗺️</div>
+  </div>
+
+  <!-- Photo 11 — replace src with your 11th photo filename -->
+  <div class="polaroid" style="--rot:-1deg" onclick="openLb(10)">
+    <div class="sticker">🐾</div>
+    <img src="the_cutest_moment.jpeg" alt="Memory 11">
+    <div class="caption">The cutest moment 🥹</div>
+  </div>
+
+  <!-- Photo 12 — replace src with your 12th photo filename -->
+  <div class="polaroid" style="--rot:3deg" onclick="openLb(11)">
+    <div class="sticker">🌸</div>
+    <img src="princess.jpeg" alt="Memory 12">
+    <div class="caption">Your princess 🌺</div>
+  </div>
+
+  <!-- Photo 13 — replace src with your 13th photo filename -->
+  <div class="polaroid" style="--rot:-2deg" onclick="openLb(12)">
+    <div class="sticker">☕</div>
+    <img src="my_favourite_cook.jpeg" alt="Memory 13">
+    <div class="caption">My favourite cook ☀️</div>
+  </div>
+
+  <!-- Photo 14 — replace src with your 14th photo filename -->
+  <div class="polaroid" style="--rot:1.5deg" onclick="openLb(13)">
+    <div class="sticker">🎠</div>
+    <img src="3.jpeg" alt="Memory 14">
+    <div class="caption">Playing around 🎡</div>
+  </div>
+
+  <!-- Photo 15 — replace src with your 15th photo filename -->
+  <div class="polaroid" style="--rot:-3deg" onclick="openLb(14)">
+    <div class="sticker">💫</div>
+    <img src="I_love_going_to_the_library_with_you.jpeg" alt="Memory 15">
+    <div class="caption"> I love going to the library with you ✨</div>
+  </div>
+
+  <!-- Photo 16 — replace src with your 16th photo filename -->
+  <div class="polaroid" style="--rot:2.5deg" onclick="openLb(15)">
+    <div class="sticker">❤️</div>
+    <img src="my_whole_heart.jpeg" alt="Memory 16">
+    <div class="caption">My whole heart 💕</div>
+  </div>
+  <div class="polaroid" style="--rot:2.5deg" onclick="openLb(16)">
+    <div class="sticker">❤️</div>
+    <img src="cute.jpeg" alt="Memory 16">
+    <div class="caption">Cutie meow 🤩</div>
+  </div>
+  <div class="polaroid" style="--rot:2.5deg" onclick="openLb(17)">
+    <div class="sticker">❤️</div>
+    <img src="mosthandsomeman.jpeg" alt="Memory 16">
+    <div class="caption">Most handsome man 💕</div>
+  </div>
+  <div class="polaroid" style="--rot:2.5deg" onclick="openLb(18)">
+    <div class="sticker">❤️</div>
+    <img src="my_hero.jpeg" alt="Memory 16">
+    <div class="caption">My hero 🦾</div>
+  </div>
+  <div class="polaroid" style="--rot:2.5deg" onclick="openLb(19)">
+    <div class="sticker">❤️</div>
+    <img src="first_date.jpeg" alt="Memory 16">
+    <div class="caption">First date, yahhh 💕</div>
+  </div>
+  <div class="polaroid" style="--rot:2.5deg" onclick="openLb(20)">
+    <div class="sticker">❤️</div>
+    <img src="hamburger_time.jpeg" alt="Memory 16">
+    <div class="caption">Hamburger time 💕</div>
+  </div>
+  <div class="polaroid" style="--rot:2.5deg" onclick="openLb(21)">
+    <div class="sticker">❤️</div>
+    <img src="best_position.jpeg" alt="Memory 16">
+    <div class="caption">Most comfortable day 💕</div>
+  </div>
+
+  
+  
+
+
+
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <button id="lb-close" onclick="closeLb()">✕</button>
+  <div id="lb-counter"></div>
+  <button class="lb-arrow" id="lb-prev" onclick="shiftLb(-1)">‹</button>
+  <img id="lb-img" src="" alt="">
+  <button class="lb-arrow" id="lb-next" onclick="shiftLb(1)">›</button>
+  <div id="lb-caption"></div>
+</div>
+
+<script>
+  function getCards() {
+    return [...document.querySelectorAll('.polaroid')].map(el => ({
+      src:     el.querySelector('img').src,
+      caption: el.querySelector('.caption').textContent.trim()
+    }));
+  }
+
+  let current = 0;
+
+  function openLb(index) {
+    current = index;
+    renderLb();
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLb() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function shiftLb(dir) {
+    const cards = getCards();
+    current = (current + dir + cards.length) % cards.length;
+    renderLb();
+  }
+
+  function renderLb() {
+    const cards = getCards();
+    const c = cards[current];
+    const img = document.getElementById('lb-img');
+    img.style.animation = 'none';
+    img.offsetHeight;
+    img.style.animation = '';
+    img.src = c.src;
+    document.getElementById('lb-caption').textContent = c.caption;
+    document.getElementById('lb-counter').textContent = `${current + 1} / ${cards.length}`;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('open')) return;
+    if (e.key === 'ArrowRight') shiftLb(1);
+    if (e.key === 'ArrowLeft')  shiftLb(-1);
+    if (e.key === 'Escape')     closeLb();
+  });
+
+  document.getElementById('lightbox').addEventListener('click', e => {
+    if (e.target === document.getElementById('lightbox')) closeLb();
+  });
+</script>
+</body>
+</html>
